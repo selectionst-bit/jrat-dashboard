@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JRAT 活動拠点本部 運営ダッシュボード</title>
+<style>
+:root{
+  --w:#fff;--bg:#f4f6f9;--bg2:#edf0f5;--bd:#d1d9e6;--bd2:#b8c4d8;
+  --tx:#1a2540;--mu:#6b7a99;--ac:#2563eb;--al:#dbeafe;
+  --gn:#16a34a;--gl:#dcfce7;--rd:#dc2626;--rl:#fee2e2;
+  --yw:#d97706;--yl:#fef3c7;
+  --sh:0 1px 4px rgba(0,0,0,.08),0 2px 12px rgba(0,0,0,.05);
+  --sl:0 4px 20px rgba(0,0,0,.14);--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── LOGIN ── */
+#ls{display:flex;position:fixed;inset:0;background:linear-gradient(135deg,#1e3a8a,#1d4ed8 50%,#2563eb);z-index:9999;align-items:center;justify-content:center;}
+.lb{background:var(--w);border-radius:18px;padding:40px 44px;width:380px;max-width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center;}
+.li{width:56px;height:56px;background:var(--ac);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 18px;}
+.lt{font-size:1.1rem;font-weight:800;margin-bottom:4px;}
+.lsb{font-size:.75rem;color:var(--mu);margin-bottom:28px;}
+.lf{width:100%;padding:11px 14px;border:1.5px solid var(--bd);border-radius:9px;font-size:.9rem;font-family:inherit;color:var(--tx);margin-bottom:12px;transition:border-color .15s;text-align:center;letter-spacing:.1em;}
+.lf:focus{outline:none;border-color:var(--ac);}
+.lbtn{width:100%;padding:11px;background:var(--ac);color:#fff;border:none;border-radius:9px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;}
+.lbtn:hover{opacity:.88;}.lbtn:disabled{opacity:.6;cursor:not-allowed;}
+.le{color:var(--rd);font-size:.72rem;margin-top:10px;min-height:18px;}
+.lh{font-size:.67rem;color:var(--mu);margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:500;background:var(--tx);color:#fff;padding:8px 18px;border-radius:8px;font-size:.75rem;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;}
+
+/* ── HEADER ── */
+header{background:var(--w);border-bottom:1px solid var(--bd);box-shadow:0 1px 6px rgba(0,0,0,.07);padding:0 14px;height:54px;display:flex;align-items:center;gap:10px;flex-shrink:0;z-index:50;}
+.logo{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.lo{width:30px;height:30px;background:var(--ac);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0;}
+.ltx{font-size:.85rem;font-weight:800;white-space:nowrap;}
+.sp{width:1px;height:26px;background:var(--bd);flex-shrink:0;}
+.dn{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.dn button{width:26px;height:26px;border:1px solid var(--bd);background:var(--w);border-radius:5px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--tx);}
+.dn button:hover{background:var(--bg2);}
+.dd{font-size:.82rem;font-weight:700;min-width:150px;text-align:center;cursor:pointer;padding:3px 8px;border-radius:5px;border:1px solid var(--bd);background:var(--w);}
+.dd:hover{background:var(--bg2);}
+#dpi{position:fixed;opacity:0;pointer-events:none;width:1px;height:1px;}
+.cst{display:flex;gap:2px;}
+.cs{padding:2px 6px;border-radius:4px;font-size:.62rem;font-weight:700;background:var(--bg2);color:var(--mu);border:1px solid var(--bd);cursor:pointer;white-space:nowrap;}
+.cs:hover{background:var(--bd);}
+.cs.done{background:var(--gl);color:var(--gn);border-color:#86efac;}
+.cs.cur{background:var(--yw);color:#fff;border-color:var(--yw);}
+.hr{margin-left:auto;display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.clk{font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;min-width:65px;text-align:right;}
+
+.btn{padding:5px 11px;border-radius:6px;font-size:.72rem;font-weight:700;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:3px;transition:opacity .15s;font-family:inherit;white-space:nowrap;}
+.btn:hover{opacity:.85;}
+.bp{background:var(--ac);color:#fff;}.bd_{background:var(--rd);color:#fff;}
+.bg_{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);}
+.bo{background:var(--w);color:var(--ac);border:1px solid var(--ac);}
+.bsm{padding:3px 8px;font-size:.68rem;}
+.bic{width:26px;height:26px;padding:0;border-radius:5px;font-size:13px;justify-content:center;}
+/* URL copy button */
+.burl{background:#f0fdf4;color:var(--gn);border:1px solid #86efac;font-weight:700;}
+.burl:hover{background:var(--gl);}
+
+.ab{flex:1;display:grid;grid-template-columns:230px 1fr 270px;overflow:hidden;}
+
+/* SIDEBAR */
+.sb{background:var(--w);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden;}
+.sbh{padding:8px 10px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg2);}
+.sbt{font-size:.75rem;font-weight:800;}
+.sbb{flex:1;overflow-y:auto;padding:8px;}
+.sc_{background:var(--w);border:1.5px solid var(--bd);border-radius:7px;padding:7px 9px;margin-bottom:5px;cursor:grab;user-select:none;transition:box-shadow .12s,border-color .12s;}
+.sc_:hover{box-shadow:var(--sh);border-color:var(--ac);}
+.sc_.drag{opacity:.45;}
+.sct{display:flex;align-items:center;gap:7px;}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0;}
+.si{flex:1;min-width:0;}
+.sn{font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ss{font-size:.63rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.se{opacity:0;transition:opacity .12s;}
+.sc_:hover .se{opacity:1;}
+.sex{opacity:.55;background:#f8f9fb;border-color:#e2e5ed;cursor:default;}
+.sex:hover{box-shadow:none;border-color:#e2e5ed;}
+.xt{font-size:.68rem;color:var(--mu);cursor:pointer;padding:4px;display:flex;align-items:center;gap:4px;border-radius:4px;user-select:none;margin-top:6px;}
+.xt:hover{background:var(--bg2);color:var(--tx);}
+
+/* MAIN */
+.main{background:var(--bg);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
+.str{display:flex;gap:7px;flex-shrink:0;}
+.stc{background:var(--w);border:1px solid var(--bd);border-radius:var(--r);padding:9px 12px;flex:1;box-shadow:var(--sh);}
+.stc .num{font-size:1.6rem;font-weight:800;line-height:1;}
+.stc .lbl{font-size:.63rem;color:var(--mu);margin-top:3px;font-weight:600;}
+.na{color:var(--ac);}.ng{color:var(--gn);}.ny{color:var(--yw);}.nr{color:var(--rd);}
+.bc{background:var(--w);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+.btb{padding:7px 10px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:6px;background:var(--bg2);}
+.btt{font-size:.75rem;font-weight:800;flex:1;}
+.bwr{overflow-x:auto;}
+table.board{width:100%;border-collapse:collapse;font-size:.72rem;}
+table.board th{background:var(--bg2);padding:6px 8px;text-align:center;font-weight:700;border:1px solid var(--bd);white-space:nowrap;font-size:.68rem;}
+table.board th.rth{text-align:left;min-width:80px;background:#f8faff;}
+table.board td{border:1px solid var(--bd);padding:4px 5px;vertical-align:top;min-width:85px;}
+table.board td.dz.hov{background:var(--al);outline:2px dashed var(--ac);outline-offset:-2px;}
+.cc{display:flex;flex-wrap:wrap;gap:3px;min-height:26px;}
+.rl{font-weight:700;font-size:.72rem;padding:5px 7px;}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:2px 5px 2px 4px;border-radius:999px;font-size:.63rem;font-weight:600;background:var(--al);color:var(--ac);border:1px solid #bfdbfe;cursor:grab;white-space:nowrap;user-select:none;}
+.chip:hover{box-shadow:0 1px 4px rgba(37,99,235,.2);}
+.chip.drag{opacity:.45;}
+.cd{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.cx{cursor:pointer;font-size:10px;color:var(--mu);margin-left:1px;}
+.cx:hover{color:var(--rd);}
+
+/* RIGHT */
+.rsb{background:var(--w);border-left:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden;}
+.rs{border-bottom:1px solid var(--bd);flex-shrink:0;}
+.rs.gr{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
+.rsh{padding:7px 10px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;}
+.rst{font-size:.72rem;font-weight:800;}
+.rsb_{padding:7px 9px;overflow-y:auto;flex:1;}
+.ti{display:flex;align-items:flex-start;gap:6px;padding:4px 5px;border-radius:5px;margin-bottom:2px;font-size:.7rem;}
+.ti:hover{background:var(--bg2);}
+.ti input{margin-top:2px;accent-color:var(--ac);flex-shrink:0;}
+.td_{color:var(--mu);text-decoration:line-through;}
+.li_{padding:4px 7px;border-radius:5px;margin-bottom:3px;font-size:.68rem;border-left:3px solid var(--bd);background:var(--bg2);}
+.li_ .ltt{color:var(--mu);font-size:.6rem;margin-right:3px;}
+.ii{border-color:var(--ac);}.iw{border-color:var(--yw);background:var(--yl);}.ia{border-color:var(--rd);background:var(--rl);}
+.na_{width:100%;border:1px solid var(--bd);border-radius:6px;padding:7px;font-size:.72rem;font-family:inherit;resize:none;height:80px;background:var(--w);color:var(--tx);}
+.na_:focus{outline:2px solid var(--ac);}
+
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(15,25,50,.3);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.ov.open{display:flex;}
+.modal{background:var(--w);border-radius:12px;padding:20px 22px;width:460px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:var(--sl);animation:mi .16s ease;}
+@keyframes mi{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal h2{font-size:.95rem;font-weight:800;margin-bottom:14px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.fg{margin-bottom:9px;}
+.fg label{display:block;font-size:.67rem;font-weight:700;color:var(--mu);margin-bottom:3px;text-transform:uppercase;letter-spacing:.03em;}
+.fg input,.fg select,.fg textarea{width:100%;padding:7px 9px;border:1.5px solid var(--bd);border-radius:6px;font-size:.78rem;font-family:inherit;color:var(--tx);background:var(--w);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--ac);}
+.fg textarea{resize:vertical;height:54px;}
+.mf{display:flex;gap:7px;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);}
+.cp_{display:flex;gap:5px;flex-wrap:wrap;}
+.sw{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .1s;}
+.sw:hover{transform:scale(1.15);}.sw.sel{border-color:#1a2540;}
+.msh{font-size:.68rem;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 7px;border-top:1px solid var(--bd);padding-top:10px;}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:4px;font-size:.68rem;font-weight:600;border:1.5px solid var(--bd);background:var(--w);cursor:default;}
+.tag .tt{cursor:pointer;color:var(--mu);font-size:10px;}.tag .tt:hover{color:var(--rd);}
+.tag .te{cursor:pointer;}.tag .te:hover{color:var(--ac);}
+.bdg{display:inline-block;padding:1px 5px;border-radius:999px;font-size:.6rem;font-weight:700;}
+.bba{background:var(--al);color:var(--ac);}.bbg{background:var(--gl);color:var(--gn);}
+.adot{width:7px;height:7px;border-radius:50%;background:var(--gn);display:inline-block;animation:bl 2s infinite;}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* hash display box */
+.hashbox{background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font-size:.68rem;font-family:monospace;word-break:break-all;color:var(--tx);margin-top:6px;}
+
+#pp{display:none;position:fixed;z-index:300;background:var(--w);border:1px solid var(--bd);border-radius:9px;padding:10px 13px;box-shadow:var(--sl);min-width:190px;pointer-events:none;font-size:.72rem;line-height:1.6;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="lb">
+    <div class="li">⛑</div>
+    <div class="lt">JRAT 活動拠点本部</div>
+    <div class="lsb">運営ダッシュボード</div>
+    <input class="lf" type="password" id="lpwd" placeholder="パスワードを入力"
+      autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="lbtn" id="lbtn" onclick="doLogin()">ログイン</button>
+    <div class="le" id="le"></div>
+    <div class="lh">このURLを知っていてもパスワードがないと入れません</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><div class="lo">⛑</div><div class="ltx">JRAT 活動拠点本部 運営ダッシュボード</div></div>
+  <div class="sp"></div>
+  <div class="dn">
+    <button onclick="sd(-1)">‹</button>
+    <div class="dd" id="ddisp" onclick="openDP()">—</div>
+    <input type="date" id="dpi" onchange="onDP(this.value)">
+    <button onclick="sd(1)">›</button>
+    <button class="btn bg_ bsm" onclick="goT()">今日</button>
+  </div>
+  <div class="sp"></div>
+  <div class="cst" id="csb"></div>
+  <div class="hr">
+    <span id="ade" style="display:none"><span class="adot"></span></span>
+    <button class="btn bg_ bsm" onclick="togAct()"><span id="al_">待機中</span></button>
+    <div class="sp"></div>
+    <button class="btn burl bsm" onclick="copyURL()" title="現在の状態をURLに変換してクリップボードにコピー">📤 URLをコピー</button>
+    <button class="btn bp bsm" onclick="openStaffModal()">＋ スタッフ</button>
+    <button class="btn bg_ bsm" onclick="openSett('roles')">⚙ 設定</button>
+    <div class="sp"></div>
+    <button class="btn bg_ bsm" onclick="doLogout()">ログアウト</button>
+    <div class="clk" id="clk">--:--:--</div>
+  </div>
+</header>
+
+<div class="ab">
+  <!-- LEFT -->
+  <div class="sb">
+    <div class="sbh">
+      <span class="sbt">スタッフ一覧 <span id="stb" class="bdg bba">0名</span></span>
+      <button class="btn bg_ bsm bic" onclick="openStaffModal()">＋</button>
+    </div>
+    <div class="sbb" id="sbb"><div style="color:var(--mu);font-size:.72rem;padding:6px">スタッフを追加してください</div></div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="main">
+    <div class="str">
+      <div class="stc"><div class="num na" id="st0">0</div><div class="lbl">総スタッフ</div></div>
+      <div class="stc"><div class="num ng" id="st1">0</div><div class="lbl">配置済み</div></div>
+      <div class="stc"><div class="num ny" id="st2">0</div><div class="lbl">未配置</div></div>
+      <div class="stc"><div class="num nr" id="st3">0</div><div class="lbl">フロントライン</div></div>
+    </div>
+    <div class="bc">
+      <div class="btb">
+        <span class="btt">配置ボード</span>
+        <button class="btn bg_ bsm" onclick="openSett('roles')">役割を編集</button>
+        <button class="btn bg_ bsm" onclick="openSett('locations')">拠点を編集</button>
+        <button class="btn bg_ bsm" onclick="openLM()">📋 記録</button>
+      </div>
+      <div class="bwr"><table class="board" id="brd"></table></div>
+    </div>
+    <div class="bc">
+      <div class="btb"><span class="btt">本日のメモ・申し送り</span></div>
+      <div style="padding:9px 11px"><textarea class="na_" id="note" placeholder="本部メモ・申し送り事項..." oninput="saveNote()"></textarea></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="rsb">
+    <div class="rs" style="max-height:46%;display:flex;flex-direction:column;overflow:hidden;">
+      <div class="rsh"><span class="rst">チェックリスト</span><button class="btn bg_ bsm" onclick="addTask()">＋</button></div>
+      <div class="rsb_" id="tkel"></div>
+    </div>
+    <div class="rs gr">
+      <div class="rsh"><span class="rst">活動ログ</span><button class="btn bg_ bsm bic" onclick="clearLog()">🗑</button></div>
+      <div class="rsb_" id="lgel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Staff modal -->
+<div class="ov" id="smMod">
+  <div class="modal">
+    <h2>👤 <span id="smt">スタッフ追加</span></h2>
+    <input type="hidden" id="eid">
+    <div class="fr">
+      <div class="fg"><label>氏名 *</label><input id="sNm" placeholder="例：梅原 賢二"></div>
+      <div class="fg"><label>ふりがな</label><input id="sKn" placeholder="うめはら けんじ"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>所属機関</label><input id="sOg" placeholder="例：三重中央医療センター"></div>
+      <div class="fg"><label>職種</label><input id="sJb" placeholder="例：言語聴覚士"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>電話番号</label><input type="tel" id="sTl" placeholder="090-xxxx-xxxx"></div>
+      <div class="fg"><label>メール</label><input type="email" id="sMl" placeholder="xxx@mail.com"></div>
+    </div>
+    <div class="fg"><label>メモ</label><textarea id="sNt" placeholder="特記事項など"></textarea></div>
+    <div class="fg"><label>カード色</label><div class="cp_" id="cpel"></div></div>
+    <div class="mf">
+      <button class="btn bg_" onclick="closeM('smMod')">キャンセル</button>
+      <button class="btn bg_ bsm" id="sexb" style="display:none;border-color:var(--yw);color:var(--yw)" onclick="exclDay()">この日から除外</button>
+      <button class="btn bd_" id="sdb" style="display:none" onclick="delStaff()">完全削除</button>
+      <button class="btn bp" onclick="saveStaff()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="ov" id="stMod">
+  <div class="modal" style="width:520px">
+    <h2>⚙ 設定</h2>
+    <div style="display:flex;gap:4px;margin-bottom:12px">
+      <button class="btn bo bsm" id="tabR" onclick="swTab('roles')">役割管理</button>
+      <button class="btn bg_ bsm" id="tabL" onclick="swTab('locations')">拠点管理</button>
+      <button class="btn bg_ bsm" id="tabP" onclick="swTab('pass')">パスワード変更</button>
+    </div>
+    <div id="pnR">
+      <div style="font-size:.7rem;color:var(--mu);margin-bottom:6px">役割名をクリックして変更、×で削除</div>
+      <div class="tags" id="rtags"></div>
+      <div class="msh">新しい役割を追加</div>
+      <div class="fr">
+        <div class="fg"><label>役割名</label><input id="nrn" placeholder="例：広報係"></div>
+        <div class="fg"><label>種別</label><select id="nrt"><option value="backyard">バックヤード</option><option value="front">フロントライン</option></select></div>
+      </div>
+      <button class="btn bp bsm" onclick="addRole()">追加</button>
+    </div>
+    <div id="pnL" style="display:none">
+      <div style="font-size:.7rem;color:var(--mu);margin-bottom:6px">拠点名をクリックして変更、×で削除</div>
+      <div class="tags" id="ltags"></div>
+      <div class="msh">新しい拠点を追加</div>
+      <div class="fr">
+        <div class="fg"><label>拠点名</label><input id="nln" placeholder="例：第3避難所"></div>
+        <div class="fg"><label>種別</label><select id="nlt"><option value="backyard">バックヤード</option><option value="front">フロントライン</option></select></div>
+      </div>
+      <button class="btn bp bsm" onclick="addLoc()">追加</button>
+    </div>
+    <div id="pnP" style="display:none">
+      <div style="font-size:.72rem;color:var(--mu);margin-bottom:12px">
+        パスワードを変更するには：<br>
+        ① 新しいパスワードを入力してハッシュを生成<br>
+        ② 表示されたハッシュをコピー<br>
+        ③ HTMLファイルの <code style="background:var(--bg2);padding:1px 4px;border-radius:3px">PASS_HASH</code> をそのハッシュに書き換えてGitHubに再アップ
+      </div>
+      <div class="fg"><label>新しいパスワード</label><input type="password" id="npwd" placeholder="新しいパスワードを入力"></div>
+      <button class="btn bp bsm" onclick="genHash()">ハッシュを生成</button>
+      <div id="hashResult" style="display:none;margin-top:10px">
+        <div style="font-size:.72rem;font-weight:700;margin-bottom:4px">↓ このハッシュをHTMLに貼り付けてください</div>
+        <div class="hashbox" id="hashVal"></div>
+        <button class="btn bg_ bsm" style="margin-top:6px" onclick="copyHash()">📋 コピー</button>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg_" onclick="closeM('stMod')">閉じる</button></div>
+  </div>
+</div>
+
+<!-- Log modal -->
+<div class="ov" id="lgMod">
+  <div class="modal" style="width:380px">
+    <h2>📋 活動記録追加</h2>
+    <div class="fg"><label>種別</label><select id="ltp"><option value="info">情報</option><option value="warn">注意</option><option value="alert">緊急</option></select></div>
+    <div class="fg"><label>内容</label><textarea id="lct" placeholder="内容を入力..."></textarea></div>
+    <div class="mf">
+      <button class="btn bg_" onclick="closeM('lgMod')">キャンセル</button>
+      <button class="btn bp" onclick="submitLog()">記録</button>
+    </div>
+  </div>
+</div>
+
+<div id="pp"></div>
+
+<!-- LZString (minified) -->
+<script>var LZString=function(){var f=String.fromCharCode,keyStrUriSafe="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",baseReverseDic={};function getBaseValue(alphabet,character){if(!baseReverseDic[alphabet]){baseReverseDic[alphabet]={};for(var i=0;i<alphabet.length;i++){baseReverseDic[alphabet][alphabet.charAt(i)]=i}}return baseReverseDic[alphabet][character]}var LZString={compressToEncodedURIComponent:function(input){if(input==null)return"";return LZString._compress(input,6,function(a){return keyStrUriSafe.charAt(a)})},decompressFromEncodedURIComponent:function(input){if(input==null)return"";if(input=="")return null;input=input.replace(/ /g,"+");return LZString._decompress(input.length,32,function(index){return getBaseValue(keyStrUriSafe,input.charAt(index))})},_compress:function(uncompressed,bitsPerChar,getCharFromInt){if(uncompressed==null)return"";var i,value,context_dictionary={},context_dictionaryToCreate={},context_c="",context_wc="",context_w="",context_enlargeIn=2,context_dictSize=3,context_numBits=2,context_data=[],context_data_val=0,context_data_position=0,ii;for(ii=0;ii<uncompressed.length;ii+=1){context_c=uncompressed.charAt(ii);if(!Object.prototype.hasOwnProperty.call(context_dictionary,context_c)){context_dictionary[context_c]=context_dictSize++;context_dictionaryToCreate[context_c]=true}context_wc=context_w+context_c;if(Object.prototype.hasOwnProperty.call(context_dictionary,context_wc)){context_w=context_wc}else{if(Object.prototype.hasOwnProperty.call(context_dictionaryToCreate,context_w)){if(context_w.charCodeAt(0)<256){for(i=0;i<context_numBits;i++){context_data_val=(context_data_val<<1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}}value=context_w.charCodeAt(0);for(i=0;i<8;i++){context_data_val=(context_data_val<<1)|(value&1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=value>>1}}else{value=1;for(i=0;i<context_numBits;i++){context_data_val=(context_data_val<<1)|value;if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=0}value=context_w.charCodeAt(0);for(i=0;i<16;i++){context_data_val=(context_data_val<<1)|(value&1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=value>>1}}context_enlargeIn--;if(context_enlargeIn==0){context_enlargeIn=Math.pow(2,context_numBits);context_numBits++}delete context_dictionaryToCreate[context_w]}else{value=context_dictionary[context_w];for(i=0;i<context_numBits;i++){context_data_val=(context_data_val<<1)|(value&1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=value>>1}}context_enlargeIn--;if(context_enlargeIn==0){context_enlargeIn=Math.pow(2,context_numBits);context_numBits++}context_dictionary[context_wc]=context_dictSize++;context_w=String(context_c)}}if(context_w!==""){if(Object.prototype.hasOwnProperty.call(context_dictionaryToCreate,context_w)){if(context_w.charCodeAt(0)<256){for(i=0;i<context_numBits;i++){context_data_val=(context_data_val<<1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}}value=context_w.charCodeAt(0);for(i=0;i<8;i++){context_data_val=(context_data_val<<1)|(value&1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=value>>1}}else{value=1;for(i=0;i<context_numBits;i++){context_data_val=(context_data_val<<1)|value;if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=0}value=context_w.charCodeAt(0);for(i=0;i<16;i++){context_data_val=(context_data_val<<1)|(value&1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=value>>1}}context_enlargeIn--;if(context_enlargeIn==0){context_enlargeIn=Math.pow(2,context_numBits);context_numBits++}delete context_dictionaryToCreate[context_w]}else{value=context_dictionary[context_w];for(i=0;i<context_numBits;i++){context_data_val=(context_data_val<<1)|(value&1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=value>>1}}context_enlargeIn--;if(context_enlargeIn==0){context_enlargeIn=Math.pow(2,context_numBits);context_numBits++}}value=2;for(i=0;i<context_numBits;i++){context_data_val=(context_data_val<<1)|(value&1);if(context_data_position==bitsPerChar-1){context_data_position=0;context_data.push(getCharFromInt(context_data_val));context_data_val=0}else{context_data_position++}value=value>>1}while(true){context_data_val=(context_data_val<<1);if(context_data_position==bitsPerChar-1){context_data.push(getCharFromInt(context_data_val));break}else{context_data_position++}}return context_data.join("")},_decompress:function(length,resetValue,getNextValue){var dictionary=[],next,enlargeIn=4,dictSize=4,numBits=3,entry="",result=[],i,w,bits,resb,maxpower,power,c,data={val:getNextValue(0),position:resetValue,index:1};for(i=0;i<3;i+=1){dictionary[i]=i}bits=0;maxpower=Math.pow(2,2);power=1;while(power!=maxpower){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNextValue(data.index++)}bits|=(resb>0?1:0)*power;power<<=1}switch(next=bits){case 0:bits=0;maxpower=Math.pow(2,8);power=1;while(power!=maxpower){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNextValue(data.index++)}bits|=(resb>0?1:0)*power;power<<=1}c=f(bits);break;case 1:bits=0;maxpower=Math.pow(2,16);power=1;while(power!=maxpower){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNextValue(data.index++)}bits|=(resb>0?1:0)*power;power<<=1}c=f(bits);break;case 2:return""}w=c;dictionary[3]=c;result.push(c);while(true){if(data.index>length){return""}bits=0;maxpower=Math.pow(2,numBits);power=1;while(power!=maxpower){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNextValue(data.index++)}bits|=(resb>0?1:0)*power;power<<=1}switch(c=bits){case 0:bits=0;maxpower=Math.pow(2,8);power=1;while(power!=maxpower){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNextValue(data.index++)}bits|=(resb>0?1:0)*power;power<<=1}dictionary[dictSize++]=f(bits);c=dictSize-1;enlargeIn--;break;case 1:bits=0;maxpower=Math.pow(2,16);power=1;while(power!=maxpower){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNextValue(data.index++)}bits|=(resb>0?1:0)*power;power<<=1}dictionary[dictSize++]=f(bits);c=dictSize-1;enlargeIn--;break;case 2:return result.join("")}if(enlargeIn==0){enlargeIn=Math.pow(2,numBits);numBits++}if(dictionary[c]){entry=dictionary[c]}else{if(c===dictSize){entry=w+w.charAt(0)}else{return null}}result.push(entry);dictionary[dictSize++]=w+entry.charAt(0);enlargeIn--;if(enlargeIn==0){enlargeIn=Math.pow(2,numBits);numBits++}w=entry}return result.join("")}};return LZString}();</script>
+
+<script>
+// ════════════════════════════════════════════════════
+// ★ パスワード設定エリア
+//   デフォルト: jrat2026
+//   変更方法: ⚙設定 → パスワード変更 → ハッシュをコピー → ここに貼り付け
+const PASS_HASH = '48150c785d61a6849e6fe797874c6dd1d9a769b169ff7a94023b93630a2f8bfb';
+// ════════════════════════════════════════════════════
+
+// ── SHA-256 ──────────────────────────────────────────
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// ── LOGIN ──────────────────────────────────────────
+async function doLogin() {
+  const pwd = document.getElementById('lpwd').value;
+  const err = document.getElementById('le');
+  const btn = document.getElementById('lbtn');
+  if (!pwd) { err.textContent = 'パスワードを入力してください'; return; }
+  err.textContent = ''; btn.textContent = '確認中...'; btn.disabled = true;
+  const h = await sha256(pwd);
+  if (h === PASS_HASH) {
+    sessionStorage.setItem('jrat_auth', '1');
+    document.getElementById('ls').style.display = 'none';
+    loadFromURL() || loadFromLocal();
+    renderAll();
+  } else {
+    btn.textContent = 'ログイン'; btn.disabled = false;
+    err.textContent = 'パスワードが違います';
+    document.getElementById('lpwd').select();
+  }
+}
+function doLogout() {
+  if (confirm('ログアウトしますか？')) {
+    sessionStorage.removeItem('jrat_auth');
+    location.reload();
+  }
+}
+// セッション維持（同じタブ内は再ログイン不要）
+if (sessionStorage.getItem('jrat_auth') === '1') {
+  document.getElementById('ls').style.display = 'none';
+  loadFromURL() || loadFromLocal();
+}
+
+// ── TOAST ──────────────────────────────────────────
+function toast(msg, dur=2200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ── URL SHARE ──────────────────────────────────────
+function copyURL() {
+  const json = JSON.stringify(S);
+  const compressed = LZString.compressToEncodedURIComponent(json);
+  const url = location.origin + location.pathname + '#d=' + compressed;
+  navigator.clipboard.writeText(url)
+    .then(() => toast('✅ URLをクリップボードにコピーしました！ LINEなどで共有してください'))
+    .catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      toast('✅ URLをコピーしました！');
+    });
+}
+
+function loadFromURL() {
+  const h = location.hash;
+  if (!h.startsWith('#d=')) return false;
+  try {
+    const compressed = h.slice(3);
+    const json = LZString.decompressFromEncodedURIComponent(compressed);
+    if (!json) return false;
+    S = JSON.parse(json);
+    // URLのデータを読み込んだらhashをクリア（ブックマーク対策）
+    history.replaceState(null, '', location.pathname);
+    toast('📥 共有データを読み込みました', 3000);
+    return true;
+  } catch(e) { return false; }
+}
+function loadFromLocal() {
+  const d = localStorage.getItem('jratHQ4');
+  if (d) { try { S = JSON.parse(d); } catch(e){} }
+}
+function sv() {
+  localStorage.setItem('jratHQ4', JSON.stringify(S));
+}
+
+// ── パスワード変更ツール ──────────────────────────────
+async function genHash() {
+  const pwd = document.getElementById('npwd').value.trim();
+  if (!pwd) { alert('新しいパスワードを入力してください'); return; }
+  const h = await sha256(pwd);
+  document.getElementById('hashVal').textContent = h;
+  document.getElementById('hashResult').style.display = 'block';
+}
+function copyHash() {
+  const h = document.getElementById('hashVal').textContent;
+  navigator.clipboard.writeText(h).then(() => toast('ハッシュをコピーしました'));
+}
+
+// ── DATA ──────────────────────────────────────────────
+const COLORS=['#2563eb','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2','#be185d','#65a30d','#9a3412','#374151'];
+const CST=['C 指揮','S 安全','C 広報','A 評価','T トリ','T 治療','T 搬送'];
+function dfS(){return{staff:[],nextSid:1,roles:[{id:'r1',name:'本部長',type:'backyard'},{id:'r2',name:'副本部長',type:'backyard'},{id:'r3',name:'ロジリーダー',type:'backyard'},{id:'r4',name:'サブリーダー',type:'backyard'},{id:'r5',name:'記録係',type:'backyard'},{id:'r6',name:'人員調整係',type:'backyard'},{id:'r7',name:'連絡係',type:'backyard'},{id:'r8',name:'避難所支援',type:'front'}],nextRid:9,locs:[{id:'l1',name:'対策本部',type:'backyard'},{id:'l2',name:'県庁リエゾン',type:'backyard'},{id:'l3',name:'北沿岸活動本部',type:'backyard'},{id:'l4',name:'避難所',type:'front'}],nextLid:5,tasks:[{id:1,text:'集合・点呼完了',done:false},{id:2,text:'CSCATTT 確認・周知',done:false},{id:3,text:'通信手段（無線/携帯）確認',done:false},{id:4,text:'本部設置場所・物品確認',done:false},{id:5,text:'各チーム配置確認',done:false},{id:6,text:'情報収集・状況評価',done:false},{id:7,text:'活動計画立案',done:false},{id:8,text:'県庁リエゾン連絡完了',done:false},{id:9,text:'避難所支援チーム確認',done:false},{id:10,text:'引き継ぎ資料作成',done:false}],nextTid:11,days:{}};}
+function dfD(){return{assigns:[],logs:[],note:'',active:false,cs:-1,excluded:[]};}
+let S=dfS();
+function day(d){if(!S.days[d])S.days[d]=dfD();if(!S.days[d].excluded)S.days[d].excluded=[];return S.days[d];}
+function gs(id){return(S.staff||[]).find(x=>x.id===id);}
+function ac(s){return COLORS[(s.ci||0)%COLORS.length];}
+
+// ── DATE ──────────────────────────────────────────────
+let cur=td();
+function td(){return new Date().toISOString().slice(0,10);}
+function fmtD(s){return new Date(s+'T00:00:00').toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});}
+function sd(n){const d=new Date(cur+'T00:00:00');d.setDate(d.getDate()+n);cur=d.toISOString().slice(0,10);renderAll();}
+function goT(){cur=td();renderAll();}
+function openDP(){const el=document.getElementById('dpi');el.value=cur;el.style.position='fixed';el.style.top='54px';el.style.left='220px';el.style.opacity='0';el.style.pointerEvents='auto';el.style.width='1px';el.style.height='1px';try{el.showPicker();}catch(e){el.click();}}
+function onDP(v){if(v){cur=v;renderAll();}document.getElementById('dpi').style.pointerEvents='none';}
+setInterval(()=>{document.getElementById('clk').textContent=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+
+// ── ACTIVE / CS ──────────────────────────────────────
+function togAct(){const d=day(cur);d.active=!d.active;sv();renderAB();addLog(d.active?'info':'warn',d.active?'本部活動開始':'本部待機状態へ移行');}
+function renderAB(){const d=day(cur);document.getElementById('al_').textContent=d.active?'● 活動中':'○ 待機中';document.getElementById('ade').style.display=d.active?'inline':'none';}
+function renderCS(){const d=day(cur);document.getElementById('csb').innerHTML=CST.map((s,i)=>{let c='cs';if(i<d.cs)c+=' done';else if(i===d.cs)c+=' cur';return`<div class="${c}" onclick="setCS(${i})">${s}</div>`;}).join('');}
+function setCS(i){const d=day(cur);d.cs=i;sv();renderCS();addLog('info','CSCATTT → '+CST[i]);}
+
+// ── SIDEBAR ──────────────────────────────────────────
+let showEx=false;
+function renderSB(){
+  const el=document.getElementById('sbb'),d=day(cur),ex=new Set(d.excluded||[]),as=new Set((d.assigns||[]).map(a=>a.sid));
+  const act=(S.staff||[]).filter(s=>!ex.has(s.id)),ina=(S.staff||[]).filter(s=>ex.has(s.id));
+  document.getElementById('stb').textContent=act.length+'名';
+  if(!(S.staff||[]).length){el.innerHTML='<div style="color:var(--mu);font-size:.72rem;padding:6px">スタッフを追加してください</div>';mkSBD();return;}
+  const aH=act.map(s=>{const c=ac(s);return`<div class="sc_" draggable="true" ondragstart="dss(event,'${s.id}')" ondragend="dend(event)" onclick="openStaffModal('${s.id}')" onmouseenter="showPP(event,'${s.id}')" onmouseleave="hidePP()"><div class="sct"><div class="av" style="background:${c}">${(s.name||'?').charAt(0)}</div><div class="si"><div class="sn">${s.name}</div><div class="ss">${[s.job,s.org].filter(Boolean).join(' / ')}</div></div><button class="btn bg_ bsm bic se" onclick="event.stopPropagation();openStaffModal('${s.id}')">✎</button></div>${as.has(s.id)?'<div style="margin-top:3px"><span class="bdg bbg">配置済み</span></div>':''}</div>`;}).join('');
+  let eH='';
+  if(ina.length){const inn=showEx?ina.map(s=>{const c=ac(s);return`<div class="sc_ sex"><div class="sct"><div class="av" style="background:${c};opacity:.5">${(s.name||'?').charAt(0)}</div><div class="si"><div class="sn" style="color:var(--mu)">${s.name}</div><div class="ss">${[s.job,s.org].filter(Boolean).join(' / ')}</div></div><button class="btn bsm" style="background:var(--yl);color:var(--yw);border:none" onclick="restD('${s.id}')">復帰</button></div></div>`;}).join(''):'';eH=`<div><div class="xt" onclick="togEx()">${showEx?'▾':'▸'} この日は不参加 <span class="bdg" style="background:#fef3c7;color:#d97706">${ina.length}名</span></div>${inn}</div>`;}
+  el.innerHTML=aH+eH; mkSBD();
+}
+function togEx(){showEx=!showEx;renderSB();}
+function showPP(e,id){const s=gs(id);if(!s)return;const p=document.getElementById('pp');p.innerHTML=`<b>${s.name}</b>${s.kana?` <span style="font-size:.65rem;color:var(--mu)">(${s.kana})</span>`:''}<br>${s.job?`職種: <b>${s.job}</b><br>`:''}${s.org?`所属: ${s.org}<br>`:''}${s.tel?`📞 ${s.tel}<br>`:''}${s.ml?`✉ ${s.ml}<br>`:''}${s.note?`<span style="color:var(--mu)">${s.note}</span>`:''}`;p.style.display='block';p.style.left=(e.clientX+10)+'px';p.style.top=(e.clientY-6)+'px';}
+function hidePP(){document.getElementById('pp').style.display='none';}
+
+// ── STAFF MODAL ──────────────────────────────────────
+const SW=COLORS; let selCI=0;
+function openStaffModal(id){
+  document.getElementById('eid').value=id||'';const isE=!!id;
+  document.getElementById('smt').textContent=isE?'スタッフ編集':'スタッフ追加';
+  document.getElementById('sdb').style.display=isE?'inline-flex':'none';
+  document.getElementById('sexb').style.display=isE?'inline-flex':'none';
+  if(isE){const s=gs(id);document.getElementById('sNm').value=s.name||'';document.getElementById('sKn').value=s.kana||'';document.getElementById('sOg').value=s.org||'';document.getElementById('sJb').value=s.job||'';document.getElementById('sTl').value=s.tel||'';document.getElementById('sMl').value=s.ml||'';document.getElementById('sNt').value=s.note||'';selCI=s.ci||0;const d=day(cur),isX=(d.excluded||[]).includes(id),eb=document.getElementById('sexb');eb.textContent=isX?'除外を解除（本日復帰）':'この日から除外';eb.onclick=isX?()=>restD(id,true):exclDay;}else{['sNm','sKn','sOg','sJb','sTl','sMl','sNt'].forEach(x=>document.getElementById(x).value='');selCI=(S.staff||[]).length%SW.length;}
+  renderCP_();openM('smMod');
+}
+function renderCP_(){document.getElementById('cpel').innerHTML=SW.map((c,i)=>`<div class="sw ${i===selCI?'sel':''}" style="background:${c}" onclick="selC_(${i})"></div>`).join('');}
+function selC_(i){selCI=i;renderCP_();}
+function saveStaff(){const nm=document.getElementById('sNm').value.trim();if(!nm){alert('氏名を入力してください');return;}const id=document.getElementById('eid').value;const dt={name:nm,kana:document.getElementById('sKn').value.trim(),org:document.getElementById('sOg').value.trim(),job:document.getElementById('sJb').value.trim(),tel:document.getElementById('sTl').value.trim(),ml:document.getElementById('sMl').value.trim(),note:document.getElementById('sNt').value.trim(),ci:selCI};if(id){const i=(S.staff||[]).findIndex(x=>x.id===id);if(i>=0)S.staff[i]={...S.staff[i],...dt};addLog('info',`スタッフ更新：${nm}`);}else{(S.staff=S.staff||[]).push({id:'s'+S.nextSid++,...dt});addLog('info',`スタッフ追加：${nm}`);}sv();closeM('smMod');renderAll();}
+function delStaff(){const id=document.getElementById('eid').value;const s=gs(id);if(!s)return;if(!confirm(`【完全削除】${s.name} を削除しますか？\n全日付の配置も消えます。`))return;S.staff=(S.staff||[]).filter(x=>x.id!==id);Object.values(S.days||{}).forEach(d=>{d.assigns=(d.assigns||[]).filter(a=>a.sid!==id);if(d.excluded)d.excluded=d.excluded.filter(x=>x!==id);});addLog('warn',`スタッフ完全削除：${s.name}`);sv();closeM('smMod');renderAll();}
+function exclDay(){const id=document.getElementById('eid').value;const s=gs(id);if(!s)return;const d=day(cur);if(!d.excluded)d.excluded=[];if(!d.excluded.includes(id)){d.excluded.push(id);d.assigns=(d.assigns||[]).filter(a=>a.sid!==id);addLog('warn',`${s.name} をこの日から除外`);}sv();closeM('smMod');renderAll();}
+function restD(id,fm=false){const d=day(cur);d.excluded=(d.excluded||[]).filter(x=>x!==id);const s=gs(id);if(s)addLog('info',`${s.name} をこの日に復帰`);sv();if(fm)closeM('smMod');renderAll();}
+
+// ── BOARD ──────────────────────────────────────────────
+function renderBoard(){
+  const d=day(cur),tbl=document.getElementById('brd'),roles=S.roles||[],locs=S.locs||[];
+  if(!roles.length||!locs.length){tbl.innerHTML='<tr><td style="padding:20px;color:var(--mu)">設定から役割・拠点を追加してください</td></tr>';return;}
+  const byL=locs.filter(l=>l.type==='backyard'),flL=locs.filter(l=>l.type==='front');
+  let h='<thead><tr><th class="rth">役割</th>';
+  if(byL.length)h+=`<th colspan="${byL.length}" style="background:#eff6ff;color:var(--ac)">バックヤード</th>`;
+  if(flL.length)h+=`<th colspan="${flL.length}" style="background:#f0fdf4;color:var(--gn)">フロントライン</th>`;
+  h+='</tr><tr><th class="rth"></th>';
+  locs.forEach(l=>{const bg=l.type==='front'?'#f0fdf4':'#eff6ff';h+=`<th style="background:${bg}">${l.name}</th>`;});
+  h+='</tr></thead><tbody>';
+  roles.forEach(r=>{
+    h+=`<tr><td class="rl">${r.name}</td>`;
+    locs.forEach(l=>{
+      const cell=(d.assigns||[]).filter(a=>a.rid===r.id&&a.lid===l.id);
+      const chips=cell.map(a=>{const s=gs(a.sid);if(!s)return'';return`<span class="chip" draggable="true" ondragstart="dcs(event,'${s.id}','${r.id}','${l.id}')" ondragend="dend(event)" onmouseenter="showPP(event,'${s.id}')" onmouseleave="hidePP()"><span class="cd" style="background:${ac(s)}"></span>${s.name}<span class="cx" onclick="event.stopPropagation();rmA('${s.id}','${r.id}','${l.id}')">×</span></span>`;}).join('');
+      h+=`<td class="dz" ondragover="dov(event)" ondragleave="dlv(event)" ondrop="drp(event,'${r.id}','${l.id}')"><div class="cc">${chips}</div></td>`;
+    });
+    h+='</tr>';
+  });
+  tbl.innerHTML=h+'</tbody>';
+}
+function rmA(sid,rid,lid){const d=day(cur);d.assigns=(d.assigns||[]).filter(a=>!(a.sid===sid&&a.rid===rid&&a.lid===lid));sv();const s=gs(sid);if(s)addLog('info',`配置解除：${s.name}`);renderBoard();renderSB();renderStats();}
+function addA(sid,rid,lid){const d=day(cur);d.assigns=(d.assigns||[]).filter(a=>!(a.sid===sid&&a.rid===rid));d.assigns.push({sid,rid,lid});sv();const s=gs(sid),r=(S.roles||[]).find(x=>x.id===rid),l=(S.locs||[]).find(x=>x.id===lid);if(s&&r&&l)addLog('info',`配置：${s.name} → ${r.name}（${l.name}）`);renderBoard();renderSB();renderStats();}
+
+// ── DRAG ──────────────────────────────────────────────
+let dd_=null;
+function dss(e,sid){dd_={t:'s',sid};e.currentTarget.classList.add('drag');e.dataTransfer.effectAllowed='copy';}
+function dcs(e,sid,rid,lid){dd_={t:'c',sid,rid,lid};e.currentTarget.classList.add('drag');e.dataTransfer.effectAllowed='move';e.stopPropagation();}
+function dend(e){e.currentTarget.classList.remove('drag');dd_=null;document.querySelectorAll('.hov').forEach(el=>el.classList.remove('hov'));}
+function dov(e){e.preventDefault();e.currentTarget.classList.add('hov');}
+function dlv(e){e.currentTarget.classList.remove('hov');}
+function drp(e,rid,lid){
+  e.preventDefault();e.currentTarget.classList.remove('hov');if(!dd_)return;
+  if(dd_.t==='s'){addA(dd_.sid,rid,lid);}
+  else{const d=day(cur);d.assigns=(d.assigns||[]).filter(a=>!(a.sid===dd_.sid&&a.rid===dd_.rid&&a.lid===dd_.lid));d.assigns.push({sid:dd_.sid,rid,lid});sv();const s=gs(dd_.sid),r=(S.roles||[]).find(x=>x.id===rid),l=(S.locs||[]).find(x=>x.id===lid);if(s&&r&&l)addLog('info',`配置変更：${s.name} → ${r.name}（${l.name}）`);renderBoard();renderSB();renderStats();}
+  dd_=null;
+}
+function mkSBD(){const sb=document.getElementById('sbb');sb.ondragover=e=>{e.preventDefault();sb.style.background='#eff6ff';};sb.ondragleave=()=>{sb.style.background='';};sb.ondrop=e=>{e.preventDefault();sb.style.background='';if(!dd_||dd_.t!=='c')return;const d=day(cur);d.assigns=(d.assigns||[]).filter(a=>!(a.sid===dd_.sid&&a.rid===dd_.rid&&a.lid===dd_.lid));sv();const s=gs(dd_.sid);if(s)addLog('info',`配置解除：${s.name}`);dd_=null;renderBoard();renderSB();renderStats();};}
+
+// ── STATS ──────────────────────────────────────────────
+function renderStats(){const d=day(cur),ex=new Set(d.excluded||[]),act=(S.staff||[]).filter(s=>!ex.has(s.id)),as=(d.assigns||[]),aset=new Set(as.filter(a=>!ex.has(a.sid)).map(a=>a.sid)),fset=new Set(as.filter(a=>!ex.has(a.sid)&&(()=>{const l=(S.locs||[]).find(x=>x.id===a.lid);return l&&l.type==='front';})()).map(a=>a.sid));document.getElementById('st0').textContent=act.length;document.getElementById('st1').textContent=aset.size;document.getElementById('st2').textContent=act.length-aset.size;document.getElementById('st3').textContent=fset.size;}
+
+// ── SETTINGS ──────────────────────────────────────────
+function openSett(tab){swTab(tab||'roles');openM('stMod');}
+function swTab(t){['roles','locations','pass'].forEach(x=>{document.getElementById('pn'+({roles:'R',locations:'L',pass:'P'}[x])).style.display=t===x?'':'none';document.getElementById('tab'+({roles:'R',locations:'L',pass:'P'}[x])).className=t===x?'btn bo bsm':'btn bg_ bsm';});if(t==='roles')renderRT();else if(t==='locations')renderLT();}
+function renderRT(){document.getElementById('rtags').innerHTML=(S.roles||[]).map(r=>`<div class="tag"><span class="te" onclick="editR('${r.id}')">${r.name} <span style="font-size:.6rem;color:var(--mu)">${r.type==='front'?'フロント':'BY'}</span></span><span class="tt" onclick="delR('${r.id}')">×</span></div>`).join('');}
+function renderLT(){document.getElementById('ltags').innerHTML=(S.locs||[]).map(l=>`<div class="tag"><span class="te" onclick="editL('${l.id}')">${l.name} <span style="font-size:.6rem;color:var(--mu)">${l.type==='front'?'フロント':'BY'}</span></span><span class="tt" onclick="delL('${l.id}')">×</span></div>`).join('');}
+function addRole(){const n=document.getElementById('nrn').value.trim(),t=document.getElementById('nrt').value;if(!n){alert('役割名を入力');return;}(S.roles=S.roles||[]).push({id:'r'+S.nextRid++,name:n,type:t});document.getElementById('nrn').value='';sv();renderRT();renderBoard();}
+function delR(id){const r=(S.roles||[]).find(x=>x.id===id);if(!r||!confirm(`役割「${r.name}」を削除しますか？`))return;S.roles=S.roles.filter(x=>x.id!==id);Object.values(S.days||{}).forEach(d=>d.assigns=(d.assigns||[]).filter(a=>a.rid!==id));sv();renderRT();renderBoard();}
+function editR(id){const r=(S.roles||[]).find(x=>x.id===id);if(!r)return;const n=prompt('役割名を変更:',r.name);if(n&&n.trim()){r.name=n.trim();sv();renderRT();renderBoard();}}
+function addLoc(){const n=document.getElementById('nln').value.trim(),t=document.getElementById('nlt').value;if(!n){alert('拠点名を入力');return;}(S.locs=S.locs||[]).push({id:'l'+S.nextLid++,name:n,type:t});document.getElementById('nln').value='';sv();renderLT();renderBoard();}
+function delL(id){const l=(S.locs||[]).find(x=>x.id===id);if(!l||!confirm(`拠点「${l.name}」を削除しますか？`))return;S.locs=S.locs.filter(x=>x.id!==id);Object.values(S.days||{}).forEach(d=>d.assigns=(d.assigns||[]).filter(a=>a.lid!==id));sv();renderLT();renderBoard();}
+function editL(id){const l=(S.locs||[]).find(x=>x.id===id);if(!l)return;const n=prompt('拠点名を変更:',l.name);if(n&&n.trim()){l.name=n.trim();sv();renderLT();renderBoard();}}
+
+// ── LOG ──────────────────────────────────────────────
+function addLog(type,content){const d=day(cur),t=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});(d.logs=d.logs||[]).unshift({t,type,content});if(d.logs.length>200)d.logs=d.logs.slice(0,200);sv();renderLog();}
+function renderLog(){const d=day(cur),el=document.getElementById('lgel'),logs=d.logs||[];if(!logs.length){el.innerHTML='<div style="color:var(--mu);font-size:.7rem">記録はありません</div>';return;}el.innerHTML=logs.map(l=>`<div class="li_ ${l.type==='warn'?'iw':l.type==='alert'?'ia':'ii'}"><span class="ltt">${l.t}</span>${l.content}</div>`).join('');}
+function openLM(){openM('lgMod');}
+function submitLog(){const c=document.getElementById('lct').value.trim();if(!c){alert('内容を入力');return;}addLog(document.getElementById('ltp').value,c);document.getElementById('lct').value='';closeM('lgMod');}
+function clearLog(){if(confirm('ログをクリアしますか？')){day(cur).logs=[];sv();renderLog();}}
+
+// ── TASKS ──────────────────────────────────────────────
+function renderTasks(){document.getElementById('tkel').innerHTML=(S.tasks||[]).map(t=>`<div class="ti"><input type="checkbox" ${t.done?'checked':''} onchange="togT(${t.id})"><span class="${t.done?'td_':''}">${t.text}</span></div>`).join('');}
+function togT(id){const t=(S.tasks||[]).find(x=>x.id===id);if(!t)return;t.done=!t.done;sv();renderTasks();if(t.done)addLog('info',`✓ ${t.text}`);}
+function addTask(){const tx=prompt('チェック項目:');if(tx&&tx.trim()){(S.tasks=S.tasks||[]).push({id:S.nextTid++,text:tx.trim(),done:false});sv();renderTasks();}}
+
+// ── NOTE ──────────────────────────────────────────────
+function saveNote(){day(cur).note=document.getElementById('note').value;sv();}
+function renderNote(){document.getElementById('note').value=day(cur).note||'';}
+
+// ── MODAL ──────────────────────────────────────────────
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.ov').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+
+function renderAll(){document.getElementById('ddisp').textContent=fmtD(cur);renderAB();renderCS();renderSB();renderBoard();renderStats();renderLog();renderTasks();renderNote();}
+renderAll();
+</script>
+</body>
+</html>
